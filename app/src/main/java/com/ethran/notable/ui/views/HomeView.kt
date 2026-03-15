@@ -214,6 +214,7 @@ fun LibraryContent(
             items(pages) { page ->
                 var isPageSelected by remember { mutableStateOf(false) }
                 val isSyncing = page.id in SyncState.syncingPageIds
+                androidx.compose.foundation.layout.Column {
                 Box {
                     PagePreview(
                         modifier = Modifier
@@ -245,6 +246,17 @@ fun LibraryContent(
                         canDelete = true,
                         onClose = { isPageSelected = false }
                     )
+                }
+                if (page.title != null) {
+                    Text(
+                        text = page.title,
+                        style = androidx.compose.material.MaterialTheme.typography.caption,
+                        color = Color.DarkGray,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp)
+                    )
+                }
                 }
             }
         }
