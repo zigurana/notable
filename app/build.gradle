@@ -70,6 +70,26 @@ android {
     }
 
 
+    flavorDimensions "version"
+    productFlavors {
+        dev {
+            dimension "version"
+            applicationIdSuffix ".dev"
+            versionNameSuffix "-dev"
+            resValue "string", "app_name", "Notable Dev"
+        }
+        prod {
+            dimension "version"
+        }
+    }
+
+    // Firebase doesn't know about the .dev app ID — disable the check for dev builds
+    tasks.configureEach { task ->
+        if (task.name == 'processDevDebugGoogleServices') {
+            task.enabled = false
+        }
+    }
+
     buildTypes {
         debug {
             minifyEnabled false
