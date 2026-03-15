@@ -41,6 +41,7 @@ object OnyxHWREngine {
             service = null
             bound = false
             initialized = false
+            initializedLanguage = null
             log.w("OnyxHWR service disconnected")
         }
     }
@@ -83,20 +84,23 @@ object OnyxHWREngine {
             bound = false
             service = null
             initialized = false
+            initializedLanguage = null
         }
     }
 
     @Volatile private var initialized = false
+    @Volatile private var initializedLanguage: String? = null
 
     /**
      * Initialize the MyScript recognizer via the service's init method.
      */
-    private suspend fun ensureInitialized(svc: IHWRService, viewWidth: Float, viewHeight: Float) {
-        if (initialized) return
-        log.i("Initializing OnyxHWR recognizer...")
+    private suspend fun ensureInitialized(svc: IHWRService, viewWidth: Float, viewHeight: Float, language: String) {
+        if (initialized && initializedLanguage == language) return
+        initialized = false
+        log.i("Initializing OnyxHWR recognizer (lang=$language)...")
 
         val inputArgs = HWRInputArgs().apply {
-            lang = "en_US"
+            lang = language
             contentType = "Text"
             recognizerType = "MS_ON_SCREEN"
             this.viewWidth = viewWidth
@@ -109,6 +113,7 @@ object OnyxHWREngine {
                 override fun read(args: HWROutputArgs?) {
                     log.i("OnyxHWR init: recognizerActivated=${args?.recognizerActivated}, compileSuccess=${args?.compileSuccess}")
                     initialized = args?.recognizerActivated == true
+                    if (initialized) initializedLanguage = language
                     cont.resume(Unit)
                 }
             })
@@ -123,14 +128,15 @@ object OnyxHWREngine {
     suspend fun recognizeStrokes(
         strokes: List<Stroke>,
         viewWidth: Float,
-        viewHeight: Float
+        viewHeight: Float,
+        language: String = "en_US"
     ): String? {
         val svc = service ?: return null
         if (strokes.isEmpty()) return ""
 
-        ensureInitialized(svc, viewWidth, viewHeight)
+        ensureInitialized(svc, viewWidth, viewHeight, language)
 
-        val protoBytes = buildProtobuf(strokes, viewWidth, viewHeight)
+        val protoBytes = buildProtobuf(strokes, viewWidth, viewHeight, language)
         val pfd = createMemoryFilePfd(protoBytes)
             ?: throw IllegalStateException("Failed to create MemoryFile PFD")
 
@@ -235,13 +241,14 @@ object OnyxHWREngine {
     private fun buildProtobuf(
         strokes: List<Stroke>,
         viewWidth: Float,
-        viewHeight: Float
+        viewHeight: Float,
+        language: String = "en_US"
     ): ByteArray {
         val out = ByteArrayOutputStream()
 
         // Field 1: lang (string)
         writeTag(out, 1, 2)
-        writeString(out, "en_US")
+        writeString(out, language)
 
         // Field 2: contentType (string)
         writeTag(out, 2, 2)

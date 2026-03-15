@@ -167,8 +167,9 @@ object InboxSyncEngine {
     }
 
     private suspend fun recognizeStrokesSafe(strokes: List<Stroke>): String {
+        val language = GlobalAppSettings.current.hwrLanguage
         return try {
-            OnyxHWREngine.recognizeStrokes(strokes, viewWidth = 1404f, viewHeight = 1872f) ?: ""
+            OnyxHWREngine.recognizeStrokes(strokes, viewWidth = 1404f, viewHeight = 1872f, language = language) ?: ""
         } catch (e: Exception) {
             log.e("OnyxHWR failed: ${e.message}")
             ""

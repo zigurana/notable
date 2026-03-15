@@ -247,6 +247,41 @@ private fun InboxCaptureSettings(
             style = MaterialTheme.typography.caption,
             color = Color.Gray
         )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            "Handwriting recognition language",
+            style = MaterialTheme.typography.body1,
+            fontWeight = FontWeight.Medium
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        val hwrLanguages = listOf(
+            "en_US" to "English (US)",
+            "en_GB" to "English (UK)",
+            "fr_FR" to "French",
+            "de_DE" to "German",
+            "es_ES" to "Spanish",
+            "it_IT" to "Italian",
+            "pt_BR" to "Portuguese (Brazil)",
+            "pt_PT" to "Portuguese (Portugal)",
+            "nl_NL" to "Dutch",
+            "ru_RU" to "Russian",
+            "zh_CN" to "Chinese (Simplified)",
+            "zh_TW" to "Chinese (Traditional)",
+            "ja_JP" to "Japanese",
+            "ko_KR" to "Korean",
+            "ar_SA" to "Arabic",
+        )
+        SelectorRow(
+            label = "",
+            options = hwrLanguages,
+            value = settings.hwrLanguage,
+            onValueChange = { onSettingsChange(settings.copy(hwrLanguage = it)) },
+            labelMaxLines = 1
+        )
     }
 
     SettingsDivider()
